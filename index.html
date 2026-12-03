@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedro Cabral · Power market analysis</title>
+<meta name="description" content="Independent power market studies by Pedro Cabral: Dutch wind PPA pricing and German day-ahead price shape, forecasting and battery value.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Pedro Cabral · Power market analysis">
+<meta property="og:description" content="Dutch wind PPA pricing and German day-ahead price shape, forecasting and battery value. Public data, reproducible code.">
+<meta property="og:url" content="https://pedrods20.github.io/">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1b2b'/%3E%3Cpath d='M3 22 C8 6 12 6 15 16 S22 28 29 9' fill='none' stroke='%2356B4E9' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fcfcfb;
+  --card: #f4f4f2;
+  --border: #e4e3df;
+  --text: #1b1b1a;
+  --muted: #5d5c58;
+  --accent: #2a78d6;
+  --accent-text: #1c5cab;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #161616;
+    --card: #1f1f1e;
+    --border: #383835;
+    --text: #ecebe6;
+    --muted: #a9a8a1;
+    --accent: #3987e5;
+    --accent-text: #86b6ef;
+  }
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 17px/1.6 "Source Serif 4", Georgia, serif;
+}
+main { max-width: 760px; margin: 0 auto; padding: 56px 16px 40px; }
+h1 { font-size: 2.4rem; line-height: 1.15; margin: 0; }
+.tagline { color: var(--muted); font-size: 1.15rem; margin: 6px 0 32px; }
+h2 {
+  font: 600 0.8rem/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted);
+  margin: 36px 0 12px;
+}
+.about { margin: 0; max-width: 64ch; }
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 22px 22px 18px;
+  margin: 0 0 16px;
+}
+.card h3 { margin: 0; font-size: 1.35rem; line-height: 1.25; }
+.card .question { margin: 6px 0 14px; color: var(--muted); font-style: italic; }
+.stats {
+  display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
+  margin: 0 0 16px; padding: 0; list-style: none;
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+.stats b { display: block; font-size: 1.3rem; line-height: 1.2; font-weight: 600; }
+.stats span { display: block; font-size: 0.82rem; line-height: 1.35; color: var(--muted); margin-top: 4px; }
+.links { display: flex; flex-wrap: wrap; gap: 10px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 0.95rem; }
+.links a {
+  display: inline-block; padding: 7px 14px; border-radius: 6px; text-decoration: none;
+  border: 1px solid var(--border); color: var(--accent-text);
+}
+.links a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.links a:hover { border-color: var(--accent); }
+.links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.tech { margin: 14px 0 0; font: 0.82rem/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--muted); }
+footer {
+  margin-top: 40px; padding-top: 16px; border-top: 1px solid var(--border);
+  font: 0.85rem/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--muted);
+}
+footer a { color: var(--accent-text); }
+@media (max-width: 560px) {
+  main { padding-top: 36px; }
+  h1 { font-size: 2rem; }
+  .stats { grid-template-columns: 1fr; gap: 10px; }
+  .stats li { display: flex; gap: 10px; align-items: baseline; }
+  .stats b { flex: 0 0 auto; min-width: 7.5rem; font-size: 1.15rem; }
+  .stats span { margin-top: 0; }
+}
+</style>
+</head>
+<body>
+<main>
+  <h1>Pedro Cabral</h1>
+  <p class="tagline">Power market analysis: price formation, renewable value and contract structure.</p>
+
+  <h2>About</h2>
+  <p class="about">Power market analyst covering Brazil, Chile and Argentina, with hands-on experience in PPA negotiation and energy procurement for data centres. These independent studies apply that work to European markets, using public data and fully reproducible code.</p>
+
+  <h2>Projects</h2>
+
+  <article class="card">
+    <h3>Dutch Wind PPA Pricing Lab</h3>
+    <p class="question">How much more can a buyer pay for a flat power block before it costs more than a pay-as-produced Dutch wind PPA?</p>
+    <ul class="stats">
+      <li><b>€16.38/MWh</b><span>break-even block premium, 2025-26</span></li>
+      <li><b>13–15%</b><span>wind's shape discount to baseload, five years running</span></li>
+      <li><b>63%</b><span>of load matched hour by hour, against 96% over the year</span></li>
+    </ul>
+    <div class="links">
+      <a class="primary" href="https://pedrods20.github.io/dutch-wind-ppa/">Read the analysis</a>
+      <a href="https://github.com/Pedrods20/dutch-wind-ppa">Code and data</a>
+    </div>
+    <p class="tech">Eleven delivery years · negative-price clause · hourly matching · interactive deal simulator</p>
+  </article>
+
+  <article class="card">
+    <h3>German Power Market Research</h3>
+    <p class="question">Where does a battery's day-ahead value come from in Germany, and when does a price forecast earn?</p>
+    <ul class="stats">
+      <li><b>93%</b><span>of the perfect-foresight margin captured by a simple rule, 2026 to date</span></li>
+      <li><b>−24.3%</b><span>forecast error against the best naive model, about €4,400/MW a year</span></li>
+      <li><b>93% → 51%</b><span>solar capture rate, 2019 to 2026</span></li>
+    </ul>
+    <div class="links">
+      <a class="primary" href="https://pedrods20.github.io/german-power-research/">Read the analysis</a>
+      <a href="https://github.com/Pedrods20/german-power-research">Code and data</a>
+    </div>
+    <p class="tech">Day-ahead price shape · walk-forward forecasting · battery arbitrage vs FCR and aFRR</p>
+  </article>
+
+  <footer>
+    <a href="https://github.com/Pedrods20">GitHub</a> · Built on public market and weather data; each project states its sources and licences.
+  </footer>
+</main>
+</body>
+</html>
