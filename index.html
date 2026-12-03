@@ -53,6 +53,8 @@ h2 {
 }
 .about { margin: 0; max-width: 64ch; }
 .card {
+  position: relative;
+  transition: border-color 0.15s;
   background: var(--card);
   border: 1px solid var(--border);
   border-radius: 10px;
@@ -60,6 +62,14 @@ h2 {
   margin: 0 0 16px;
 }
 .card h3 { margin: 0; font-size: 1.35rem; line-height: 1.25; }
+.card h3 a { color: inherit; text-decoration: none; }
+.card h3 a::after { content: ""; position: absolute; inset: 0; border-radius: 10px; }
+.card:hover { border-color: var(--accent); }
+.card:has(h3 a:focus-visible) { outline: 2px solid var(--accent); outline-offset: 2px; }
+.card h3 a:focus-visible { outline: none; }
+.links, .source { position: relative; z-index: 1; }
+.source { margin: 10px 0 0; font: 0.82rem/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; }
+.source a { color: var(--muted); }
 .card .question { margin: 6px 0 14px; color: var(--muted); font-style: italic; }
 .stats {
   display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px;
@@ -103,7 +113,7 @@ footer a { color: var(--accent-text); }
   <h2>Projects</h2>
 
   <article class="card">
-    <h3>Dutch Wind PPA Pricing Lab</h3>
+    <h3><a href="https://pedrods20.github.io/dutch-wind-ppa/">Dutch Wind PPA Pricing Lab</a></h3>
     <p class="question">How much more can a buyer pay for a flat power block before it costs more than a pay-as-produced Dutch wind PPA?</p>
     <ul class="stats">
       <li><b>€16.38/MWh</b><span>break-even block premium, 2025-26</span></li>
@@ -112,13 +122,14 @@ footer a { color: var(--accent-text); }
     </ul>
     <div class="links">
       <a class="primary" href="https://pedrods20.github.io/dutch-wind-ppa/">Read the analysis</a>
-      <a href="https://github.com/Pedrods20/dutch-wind-ppa">Code and data</a>
+      <a href="https://pedrods20.github.io/dutch-wind-ppa/#simulator">Try the deal simulator</a>
     </div>
     <p class="tech">Eleven delivery years · negative-price clause · hourly matching · interactive deal simulator</p>
+    <p class="source"><a href="https://github.com/Pedrods20/dutch-wind-ppa">Source code and data on GitHub</a></p>
   </article>
 
   <article class="card">
-    <h3>German Power Market Research</h3>
+    <h3><a href="https://pedrods20.github.io/german-power-research/">German Power Market Research</a></h3>
     <p class="question">Where does a battery's day-ahead value come from in Germany, and when does a price forecast earn?</p>
     <ul class="stats">
       <li><b>93%</b><span>of the perfect-foresight margin captured by a simple rule, 2026 to date</span></li>
@@ -127,9 +138,10 @@ footer a { color: var(--accent-text); }
     </ul>
     <div class="links">
       <a class="primary" href="https://pedrods20.github.io/german-power-research/">Read the analysis</a>
-      <a href="https://github.com/Pedrods20/german-power-research">Code and data</a>
+      <a href="https://pedrods20.github.io/german-power-research/battery">Explore the storage study</a>
     </div>
     <p class="tech">Day-ahead price shape · walk-forward forecasting · battery arbitrage vs FCR and aFRR</p>
+    <p class="source"><a href="https://github.com/Pedrods20/german-power-research">Source code and data on GitHub</a></p>
   </article>
 
   <footer>
