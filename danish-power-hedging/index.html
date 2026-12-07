@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Danish Power Portfolio Risk · Hedging across DK1 and DK2</title>
+<meta name="description" content="How much price risk stays with a DK2 buyer that hedges with a DK1-indexed contract? Observed Danish day-ahead prices, Jan 2019 to Nov 2026, with a hedge simulator.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://pedrocabral.io/danish-power-hedging/">
+<link rel="canonical" href="https://pedrocabral.io/danish-power-hedging/">
+<meta property="og:title" content="Danish Power Portfolio Risk · Hedging across DK1 and DK2">
+<meta property="og:description" content="Basis risk between the two Danish bidding zones, measured on observed day-ahead prices, with a hedge simulator.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1b2b'/%3E%3Cpath d='M3 22 C8 6 12 6 15 16 S22 28 29 9' fill='none' stroke='%2356B4E9' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,400;8..60,600;8..60,700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+  --bg: #fcfcfb; --card: #f4f4f2; --border: #e4e3df; --text: #1b1b1a; --muted: #5d5c58;
+  --accent: #2a78d6; --accent-text: #1c5cab;
+  --un: #8a8984; --dk1: #d9711c; --dk2: #2a78d6; --grid: #e4e3df; --neg: #c4553a;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #161616; --card: #1f1f1e; --border: #383835; --text: #ecebe6; --muted: #a9a8a1;
+    --accent: #3987e5; --accent-text: #86b6ef;
+    --un: #a9a8a1; --dk1: #f0913e; --dk2: #5aa2f0; --grid: #383835; --neg: #e07a5f;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 17px/1.6 "Source Serif 4", Georgia, serif; }
+main { max-width: 800px; margin: 0 auto; padding: 40px 16px 40px; }
+.sans, nav, .market, h2, .stats, .controls, table, .legend, .note, footer, .tip, .toggle { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+nav { font-size: 0.9rem; margin-bottom: 28px; }
+nav a, footer a, .prose a { color: var(--accent-text); }
+.market { margin: 0 0 8px; font-weight: 600; font-size: 0.8rem; color: var(--muted); }
+h1 { font-size: 2.2rem; line-height: 1.15; margin: 0; }
+.question { margin: 10px 0 22px; color: var(--muted); font-style: italic; font-size: 1.12rem; }
+.thesis {
+  background: var(--card); border: 1px solid var(--border); border-left: 3px solid var(--accent-text);
+  border-radius: 8px; padding: 14px 18px; margin: 0 0 18px;
+}
+.thesis-label {
+  margin: 0 0 6px; font: 600 0.76rem/1 system-ui, -apple-system, "Segoe UI", sans-serif;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent-text);
+}
+.thesis p { margin: 0 0 8px; max-width: 68ch; font-size: 0.98rem; }
+.thesis p:last-child { margin-bottom: 0; }
+.thesis ul { margin: 8px 0 0; padding-left: 18px; font-size: 0.94rem; }
+.thesis li { margin-bottom: 5px; }
+.thesis li:last-child { margin-bottom: 0; }
+h2 { font-weight: 600; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); margin: 44px 0 10px; }
+h3 { font-size: 1.3rem; line-height: 1.3; margin: 0 0 8px; }
+p { margin: 0 0 14px; max-width: 68ch; }
+.stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin: 0 0 18px; padding: 0; list-style: none; }
+.stats li { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; }
+.stats b { display: block; font-size: 1.35rem; line-height: 1.2; font-weight: 600; }
+.stats span { display: block; font-size: 0.82rem; line-height: 1.35; color: var(--muted); margin-top: 4px; }
+figure { margin: 18px 0 8px; }
+figcaption { font-size: 0.85rem; color: var(--muted); margin-top: 6px; font-family: system-ui, sans-serif; }
+.chart { position: relative; width: 100%; }
+.chart svg { display: block; width: 100%; height: auto; overflow: visible; }
+.chart text { fill: var(--muted); font: 11px system-ui, -apple-system, "Segoe UI", sans-serif; }
+.chart .title { fill: var(--text); font-weight: 600; font-size: 12px; }
+.chart .grid { stroke: var(--grid); stroke-width: 1; }
+.chart .zero { stroke: var(--muted); stroke-width: 1; }
+.chart .cursor { stroke: var(--muted); stroke-dasharray: 3 3; }
+.tip { position: absolute; pointer-events: none; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 6px 9px; font-size: 0.8rem; line-height: 1.4; box-shadow: 0 2px 8px rgba(0,0,0,.12); white-space: nowrap; display: none; z-index: 2; }
+.legend { display: flex; flex-wrap: wrap; gap: 14px; font-size: 0.85rem; margin: 6px 0; color: var(--muted); }
+.legend i { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+.toggle { display: inline-flex; border: 1px solid var(--border); border-radius: 6px; overflow: hidden; font-size: 0.85rem; margin: 4px 0 6px; }
+.toggle button { background: none; border: 0; padding: 5px 12px; color: var(--muted); cursor: pointer; font: inherit; }
+.toggle button[aria-pressed="true"] { background: var(--accent-text); color: var(--bg); }
+.sim { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 18px 18px 8px; }
+.controls { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 14px; font-size: 0.9rem; }
+.controls label { display: block; font-weight: 600; }
+.controls output { float: right; font-weight: 600; color: var(--accent-text); }
+.controls input[type=range] { width: 100%; accent-color: var(--accent); }
+.controls select { width: 100%; margin-top: 4px; padding: 5px 6px; font: inherit; background: var(--bg); color: var(--text); border: 1px solid var(--border); border-radius: 6px; }
+.controls small { display: block; color: var(--muted); font-size: 0.78rem; line-height: 1.35; }
+table { width: 100%; border-collapse: collapse; font-size: 0.88rem; margin: 6px 0 12px; }
+th, td { text-align: right; padding: 6px 6px; border-bottom: 1px solid var(--border); vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+th { font-weight: 600; color: var(--muted); font-size: 0.78rem; }
+td .sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+td.worst { font-size: 0.8rem; color: var(--muted); }
+.note { font-size: 0.82rem; color: var(--muted); }
+.prose li { margin-bottom: 6px; }
+.warn { color: var(--neg); font-weight: 600; }
+footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--border); font-size: 0.85rem; color: var(--muted); }
+@media (max-width: 600px) {
+  .controls > div:empty { display: none; }
+  h1 { font-size: 1.8rem; }
+  .stats { grid-template-columns: 1fr; }
+  .controls { grid-template-columns: 1fr; }
+  th, td { padding: 5px 3px; }
+  .hide-sm { display: none; }
+}
+</style>
+</head>
+<body>
+<main>
+<nav><a href="https://pedrocabral.io/">← Pedro Cabral · Power market analysis</a></nav>
+
+<p class="market">Denmark · Power portfolio risk</p>
+<h1>Danish Power Portfolio Risk: Hedging Across DK1 and DK2</h1>
+<p class="question">How much price risk remains when a DK2 commercial buyer proxy-hedges with a DK1-indexed contract?</p>
+
+<section class="thesis" aria-label="Executive summary">
+  <p class="thesis-label">Executive summary</p>
+  <p><strong>Bottom line:</strong> A DK1-indexed baseload swap removes most headline volatility for a DK2 buyer, but left more residual budget risk than a local swap in the 2025–26 sample. Across 95 months (Jan 2019 to Nov 2026), full-volume DK1 hedging cuts monthly cost volatility from €43.1/MWh unhedged to €8.3/MWh—yet in 2025–26 it still leaves 2.6× as much monthly budget variance as a local DK2 contract (6.3% vs 2.4%).</p>
+  <ul>
+    <li><strong>Structural regime shift:</strong> Hours separated by at least €1/MWh climbed from 20% in 2019 to 56% in 2026 to date, while any-cent divergence reached 87%.</li>
+    <li><strong>Basis vs profile risk:</strong> A DK2 swap isolates load-profile risk (1.6% residual variance over the full period); the DK1 proxy hedge adds cross-zonal basis (3.7%).</li>
+    <li><strong>Two-way tail exposure:</strong> DK1-hedged buyers faced up to €13.3/MWh extra monthly cost (Nov 2022, ~€23k), yet saved €37.5/MWh in Jul 2022.</li>
+  </ul>
+</section>
+
+<ul class="stats">
+  <li><b>20% → 56%</b><span>share of hours with |DK2 − DK1| ≥ €1/MWh, 2019 versus 2026 to date</span></li>
+  <li><b>2.6×</b><span>residual monthly budget variance under a full DK1 proxy hedge versus DK2 in 2025–26 (6.3% vs 2.4%)</span></li>
+  <li><b>€13.3/MWh</b><span>largest one-month extra cost of the DK1 index over DK2 (Nov 2022), about €23k for this site</span></li>
+</ul>
+
+<p>Denmark operates two electricity bidding zones linked by the Great Belt HVDC interconnector. <strong>DK1</strong> (Jutland and Funen) interconnects with Norway, Sweden, Germany, the Netherlands and Great Britain; <strong>DK2</strong> (Zealand, Copenhagen and Bornholm) connects to Sweden and Germany. Whenever cross-zonal transmission binds—or as Nordic flow-based market coupling dynamically allocates grid capacity—the two zones clear at different day-ahead prices. A buyer settling physical consumption in DK2 that hedges with a more liquid DK1-indexed contract remains exposed to that price spread: the <em>bidding-zone basis</em>.</p>
+<p>This study quantifies that exposure across 95 months of observed Energinet day-ahead prices for a synthetic 20 GWh/year DK2 commercial site, benchmarking three strategies: unhedged spot exposure, a DK1-indexed baseload swap and a local DK2-indexed baseload swap.</p>
+
+<h2>1 · Price separation dynamics: DK1 vs DK2</h2>
+<figure>
+  <div class="chart" id="chart-sep"></div>
+  <figcaption>Top: monthly share of hours with |DK2 − DK1| ≥ €1/MWh (bars) and with any non-zero difference (line). Bottom: monthly mean DK2 − DK1 spread across all hours (blue: DK2 premium; orange: DK1 premium). Dashed markers indicate Nordic flow-based market coupling (first delivery 30 October 2024) and 15-minute day-ahead market time units (from 1 October 2025; quarter-hours averaged to hourly values).</figcaption>
+</figure>
+<p><strong>Zone divergence has shifted from episodic to routine.</strong> Prices differed by at least €1/MWh in 30% of all hours between Jan 2019 and Nov 2026, accelerating from 20% in 2019 and 24% in 2024 to 40% in 2025 and 56% in 2026 to date. Following Nordic flow-based coupling, cent-level separation became near-universal: hours with any spread rose from 34% in 2024 to 87% in 2026. Meanwhile, mean absolute hourly divergence stood at €12.09/MWh during the 2022 price crisis, €3.68/MWh in 2024 and €6.31/MWh in 2026.</p>
+<p><strong>Near-zero average basis conceals material tail risk.</strong> Over the full sample, DK2 cleared at least €1/MWh above DK1 in 18% of hours and below DK1 in 11%, leaving the multi-year average spread at €0.72/MWh below DK1. Yet during separated hours, the absolute spread averaged €20.1/MWh, and the top 5% of separated hours reached €74/MWh or more. Separation peaked at 16:00 local time (36% of hours), troughed at 22:00 (24%) and reached a monthly high of 84% in Nov 2026.</p>
+
+<h2>2 · Portfolio cost and residual budget risk</h2>
+<div class="toggle" role="group" aria-label="Chart view">
+  <button type="button" data-view="cost" aria-pressed="true">Monthly cost</button>
+  <button type="button" data-view="dev" aria-pressed="false">Surprise against annual budget</button>
+</div>
+<div class="legend"><span><i style="background:var(--un)"></i>No hedge</span><span><i style="background:var(--dk1)"></i>DK1-indexed hedge</span><span><i style="background:var(--dk2)"></i>DK2-indexed hedge</span></div>
+<figure>
+  <div class="chart" id="chart-cost"></div>
+  <figcaption id="cost-caption"></figcaption>
+</figure>
+<p><strong>Hedging redistributes timing risk rather than lowering fair-value cost.</strong> Evaluated at fair-in-hindsight annual strikes, a 100% baseload swap leaves total multi-year energy spend unchanged while compressing month-to-month budget surprises from €43.1/MWh unhedged (standard deviation) to €8.3/MWh under DK1 and €5.4/MWh under DK2. Because the DK2 swap removes cross-zonal basis, its residual 1.6% variance measures pure <em>profile risk</em>—the mismatch between a shaped commercial load and a flat baseload block. The higher residual variance under DK1 (3.7% of unhedged variance in total) reflects both the variance of cross-zonal basis and its covariance with the DK2 residual.</p>
+<p><strong>Basis exposure varies sharply across market regimes.</strong> In 2019–21, DK1 and DK2 hedges performed almost identically, leaving 3.7% and 3.1% of unhedged variance. During the 2022–23 crisis, residual variance stood at 2.9% versus 0.8%. In 2025–26, however, DK1 left 6.3% against 2.4% for DK2—<strong>2.6×</strong> more residual variance (€8.9/MWh vs €5.5/MWh)—with a peak single-month surcharge of €13.0/MWh in Feb 2026. Crucially, basis cuts both ways: in Jul 2022, the DK1 proxy hedge outperformed DK2 by €37.5/MWh.</p>
+
+<h2 id="simulator">3 · Interactive hedge simulator</h2>
+<div class="sim">
+  <div class="controls">
+    <div>
+      <label for="period">Delivery window</label>
+      <select id="period">
+        <option value="2019-2026">2019–2026 (full sample to Nov 2026)</option>
+        <option value="2019-2021">2019–2021 (pre-crisis)</option>
+        <option value="2022-2023">2022–2023 (European price crisis)</option>
+        <option value="2024-2026">2024–2026 (recent transition)</option>
+        <option value="2025-2026">2025–2026 (flow-based &amp; 15-minute era)</option>
+      </select>
+      <small>Filters risk metrics, averages and worst months; updates the section 2 chart dynamically.</small>
+    </div>
+    <div></div>
+    <div>
+      <label for="vol">Hedge ratio <output id="vol-out" for="vol"></output></label>
+      <input id="vol" type="range" min="0" max="150" step="5" value="100">
+      <small>Baseload swap volume as a share of annual mean load (100% ≈ 2.28 MW).</small>
+    </div>
+    <div>
+      <label for="prem">DK2 local-contract premium <output id="prem-out" for="prem"></output></label>
+      <input id="prem" type="range" min="0" max="10" step="0.5" value="0">
+      <small>Added solely to the DK2 strike (e.g., wider local bid–ask spread); DK1 remains at fair value.</small>
+    </div>
+  </div>
+  <table>
+    <thead><tr><th>Strategy</th><th>Average cost<br>€/MWh</th><th>Monthly risk<br>€/MWh</th><th class="hide-sm">Variance removed</th><th>Three worst months<br>overrun €/MWh</th></tr></thead>
+    <tbody id="sim-body"></tbody>
+  </table>
+  <p class="note" id="sim-note"></p>
+</div>
+<p class="note">Monthly risk is the population standard deviation of each month's unit cost minus that strategy's annual unit cost. Worst months are ranked by positive budget overrun above the annual average.</p>
+
+<h2>Methodology, assumptions and scope</h2>
+<div class="prose">
+<ul>
+  <li><strong>Day-ahead prices.</strong> Observed DK1 and DK2 prices from Energinet's Energi Data Service: <em>Elspotprices</em> (hourly) through 30 September 2025 and <em>DayAheadPrices</em> (15-minute MTU) from 1 October 2025. Quarter-hours are averaged to hourly values, which is exact for a load modelled as flat within each hour. All delivery hours from Jan 2019 to Nov 2026 are validated without gaps in Danish local time (23- and 25-hour DST days preserved).</li>
+  <li><strong>Commercial load profile.</strong> Synthetic DK2 C&amp;I site (offices/cold storage) scaled to 20 GWh/year: an always-on base, a weekday 07:00–18:00 block (with shoulders), a Saturday morning block and a winter-peaking seasonal factor. Volume is known ex ante; public holidays are excluded.</li>
+  <li><strong>Swap structure and benchmark strike.</strong> Calendar-year baseload fixed-price swap: the buyer pays strike <em>F</em> and receives the floating zone price on constant volume. Setting each year's strike to its realised zone average (2026: Jan–Nov) removes forecasting luck and risk premia so cost differences reflect pure risk rather than ex-post price direction. Commercial forward quotes include ex-ante premia and liquidity spreads.</li>
+  <li><strong>Variance-minimising hedge ratios.</strong> Minimum-variance ratios are 99% (DK1) and 102% (DK2) over 2019–2026, rising to 120% and 115% in 2025–26 because the winter-peaking daytime load correlates positively with higher-priced periods.</li>
+  <li><strong>Separation threshold.</strong> Hours are classified as separated at |DK2 − DK1| ≥ €1/MWh to filter out sub-euro flow-based rounding differences; any-difference share (≥ €0.01/MWh) is reported separately.</li>
+  <li><strong>Scope exclusions.</strong> Grid tariffs, electricity taxes, supplier margins, imbalance/balancing costs, collateral posting and credit charges are excluded.</li>
+</ul>
+</div>
+
+<h2>Data sources and licence</h2>
+<p class="note">Source: Energinet (<a href="https://www.energidataservice.dk/">energidataservice.dk</a>), datasets <a href="https://www.energidataservice.dk/tso-electricity/Elspotprices">Elspotprices</a> and <a href="https://www.energidataservice.dk/tso-electricity/DayAheadPrices">DayAheadPrices</a>, used under the <a href="https://www.energidataservice.dk/terms-and-conditions">Energi Data Service terms of use</a> (CC BY 4.0). Spot prices are observed; the commercial load profile is synthetic. This study is independent research and is not affiliated with Energinet.</p>
+
+<footer>Pedro Cabral · <a href="https://pedrocabral.io/">Power market analysis</a> · <a href="https://github.com/Pedrods20/Pedrods20.github.io/tree/main/danish-power-hedging">Study code on GitHub</a><span id="selfcheck"></span></footer>
+</main>
+
+<div class="tip" id="tip"></div>
+
+<script>
+const DATA = {"months":[{"k":"2019-01","y":2019,"n":744,"e":1918.97486,"a":103732.4308,"g1":-8780.351,"g2":-8791.9241,"lb":2.284568107,"dec":0.207,"any":0.2836,"up":0.1962,"sp":1.359},{"k":"2019-02","y":2019,"n":672,"e":1692.53489,"a":76983.11,"g1":-2902.946,"g2":-2751.8546,"lb":2.284568107,"dec":0.2336,"any":0.308,"up":0.2098,"sp":1.119},{"k":"2019-03","y":2019,"n":743,"e":1778.210169,"a":66937.6683,"g1":3643.4449,"g2":3116.118,"lb":2.284568107,"dec":0.2059,"any":0.2544,"up":0.1952,"sp":2.054},{"k":"2019-04","y":2019,"n":720,"e":1658.593707,"a":67699.6726,"g1":-413.5093,"g2":-39.0042,"lb":2.284568107,"dec":0.1708,"any":0.2375,"up":0.1431,"sp":0.824},{"k":"2019-05","y":2019,"n":744,"e":1615.932375,"a":63419.3839,"g1":792.049,"g2":1254.7759,"lb":2.284568107,"dec":0.1358,"any":0.1707,"up":0.1317,"sp":0.722},{"k":"2019-06","y":2019,"n":720,"e":1452.268455,"a":51091.2176,"g1":4042.7107,"g2":4475.2958,"lb":2.284568107,"dec":0.0889,"any":0.1014,"up":0.0875,"sp":0.743},{"k":"2019-07","y":2019,"n":744,"e":1512.226415,"a":60391.4753,"g1":-240.471,"g2":623.2859,"lb":2.284568107,"dec":0.0444,"any":0.0753,"up":0.043,"sp":0.183},{"k":"2019-08","y":2019,"n":744,"e":1523.797164,"a":61508.5634,"g1":467.529,"g2":256.4959,"lb":2.284568107,"dec":0.1828,"any":0.2742,"up":0.1788,"sp":1.627},{"k":"2019-09","y":2019,"n":720,"e":1537.568234,"a":59630.3179,"g1":2242.9707,"g2":1811.9358,"lb":2.284568107,"dec":0.3056,"any":0.3875,"up":0.3028,"sp":1.942},{"k":"2019-10","y":2019,"n":745,"e":1717.502456,"a":75342.7812,"g1":176.8931,"g2":-1238.1561,"lb":2.284568107,"dec":0.3597,"any":0.4255,"up":0.3557,"sp":3.243},{"k":"2019-11","y":2019,"n":720,"e":1735.824649,"a":77263.1151,"g1":-2340.6993,"g2":-2058.1342,"lb":2.284568107,"dec":0.2431,"any":0.3153,"up":0.2222,"sp":0.951},{"k":"2019-12","y":2019,"n":744,"e":1869.38324,"a":69580.7822,"g1":3312.379,"g2":3341.1659,"lb":2.284568107,"dec":0.1882,"any":0.2728,"up":0.1734,"sp":1.305},{"k":"2020-01","y":2020,"n":744,"e":1918.971956,"a":55264.0598,"g1":-8.4205,"g2":763.3746,"lb":2.285981286,"dec":0.1694,"any":0.1909,"up":0.1599,"sp":2.391},{"k":"2020-02","y":2020,"n":696,"e":1738.981284,"a":36484.0484,"g1":5149.1147,"g2":6677.623,"lb":2.285981286,"dec":0.2055,"any":0.2629,"up":0.1925,"sp":1.232},{"k":"2020-03","y":2020,"n":743,"e":1793.404934,"a":38410.7334,"g1":4992.0463,"g2":6241.7733,"lb":2.285981286,"dec":0.1682,"any":0.2073,"up":0.1655,"sp":1.746},{"k":"2020-04","y":2020,"n":720,"e":1654.593832,"a":28979.7993,"g1":7523.6021,"g2":7960.6238,"lb":2.285981286,"dec":0.2708,"any":0.4361,"up":0.2708,"sp":2.821},{"k":"2020-05","y":2020,"n":744,"e":1577.588066,"a":32017.9716,"g1":6643.3495,"g2":6969.2046,"lb":2.285981286,"dec":0.3522,"any":0.4409,"up":0.3522,"sp":2.99},{"k":"2020-06","y":2020,"n":720,"e":1484.976284,"a":47630.3801,"g1":-930.9979,"g2":-1016.6462,"lb":2.285981286,"dec":0.2264,"any":0.2875,"up":0.2264,"sp":3.547},{"k":"2020-07","y":2020,"n":744,"e":1512.217788,"a":41049.1149,"g1":270.5595,"g2":1878.3046,"lb":2.285981286,"dec":0.1277,"any":0.1586,"up":0.1263,"sp":1.267},{"k":"2020-08","y":2020,"n":744,"e":1507.023866,"a":67115.7581,"g1":-7109.7105,"g2":-9309.3254,"lb":2.285981286,"dec":0.3454,"any":0.4207,"up":0.3454,"sp":6.385},{"k":"2020-09","y":2020,"n":720,"e":1559.954784,"a":65859.3611,"g1":-9757.3079,"g2":-7994.1262,"lb":2.285981286,"dec":0.1736,"any":0.2111,"up":0.1306,"sp":0.979},{"k":"2020-10","y":2020,"n":745,"e":1703.722243,"a":50962.203,"g1":-568.0972,"g2":1154.5658,"lb":2.285981286,"dec":0.1611,"any":0.204,"up":0.153,"sp":1.116},{"k":"2020-11","y":2020,"n":720,"e":1734.835602,"a":70183.779,"g1":884.6221,"g2":-5256.0462,"lb":2.285981286,"dec":0.5139,"any":0.6,"up":0.4903,"sp":11.957},{"k":"2020-12","y":2020,"n":744,"e":1893.788975,"a":83406.7713,"g1":-7088.7605,"g2":-8069.3254,"lb":2.285981286,"dec":0.2796,"any":0.2917,"up":0.246,"sp":4.746},{"k":"2021-01","y":2021,"n":744,"e":1876.629441,"a":100495.3568,"g1":28221.9268,"g2":27565.9664,"lb":2.284567281,"dec":0.1277,"any":0.1815,"up":0.1223,"sp":0.654},{"k":"2021-02","y":2021,"n":672,"e":1693.167135,"a":100191.949,"g1":27468.8748,"g2":22419.2077,"lb":2.284567281,"dec":0.4003,"any":0.4568,"up":0.3988,"sp":7.287},{"k":"2021-03","y":2021,"n":743,"e":1818.511474,"a":88956.0942,"g1":31971.419,"g2":30634.4364,"lb":2.284567281,"dec":0.2773,"any":0.3203,"up":0.1965,"sp":1.572},{"k":"2021-04","y":2021,"n":720,"e":1657.662111,"a":80622.6078,"g1":28922.8995,"g2":28833.8568,"lb":2.284567281,"dec":0.2292,"any":0.2556,"up":0.1111,"sp":-0.104},{"k":"2021-05","y":2021,"n":744,"e":1580.225173,"a":90265.1599,"g1":25169.6968,"g2":24329.6764,"lb":2.284567281,"dec":0.2769,"any":0.3253,"up":0.1304,"sp":0.901},{"k":"2021-06","y":2021,"n":720,"e":1486.528626,"a":112583.7141,"g1":10380.9495,"g2":10312.6168,"lb":2.284567281,"dec":0.1556,"any":0.1764,"up":0.0736,"sp":-0.133},{"k":"2021-07","y":2021,"n":744,"e":1496.895963,"a":124391.2495,"g1":6055.0868,"g2":4813.0064,"lb":2.284567281,"dec":0.1008,"any":0.1142,"up":0.0995,"sp":1.442},{"k":"2021-08","y":2021,"n":744,"e":1520.787612,"a":132628.101,"g1":3979.6868,"g2":2638.5464,"lb":2.284567281,"dec":0.1532,"any":0.1599,"up":0.121,"sp":1.575},{"k":"2021-09","y":2021,"n":720,"e":1557.284791,"a":199638.6937,"g1":-26802.6905,"g2":-25914.3332,"lb":2.284567281,"dec":0.1708,"any":0.1722,"up":0.0486,"sp":-1.462},{"k":"2021-10","y":2021,"n":745,"e":1679.355064,"a":194130.2917,"g1":-21431.4354,"g2":-13984.5036,"lb":2.284567281,"dec":0.306,"any":0.3208,"up":0.0295,"sp":-10.224},{"k":"2021-11","y":2021,"n":720,"e":1753.530148,"a":264628.0763,"g1":-38635.0405,"g2":-34898.4532,"lb":2.284567281,"dec":0.325,"any":0.3319,"up":0.0972,"sp":-5.418},{"k":"2021-12","y":2021,"n":744,"e":1892.231844,"a":395946.7028,"g1":-75301.3732,"g2":-76750.0236,"lb":2.284567281,"dec":0.2567,"any":0.2594,"up":0.1465,"sp":1.719},{"k":"2022-01","y":2022,"n":744,"e":1876.62251,"a":227414.1116,"g1":75175.711,"g2":73307.7836,"lb":2.282358567,"dec":0.2755,"any":0.289,"up":0.0914,"sp":-6.373},{"k":"2022-02","y":2022,"n":672,"e":1693.002199,"a":181577.9611,"g1":71175.9073,"g2":73827.701,"lb":2.282358567,"dec":0.3095,"any":0.3259,"up":0.0238,"sp":-12.829},{"k":"2022-03","y":2022,"n":743,"e":1818.240174,"a":429146.3572,"g1":-12437.4663,"g2":-13180.4705,"lb":2.282358567,"dec":0.2019,"any":0.2059,"up":0.0538,"sp":-7.883},{"k":"2022-04","y":2022,"n":720,"e":1640.507615,"a":257859.9931,"g1":39887.8564,"g2":41271.306,"lb":2.282358567,"dec":0.2486,"any":0.2681,"up":0.0611,"sp":-10.805},{"k":"2022-05","y":2022,"n":744,"e":1596.729517,"a":264210.2884,"g1":35101.351,"g2":35336.7636,"lb":2.282358567,"dec":0.203,"any":0.2285,"up":0.0659,"sp":-9.2},{"k":"2022-06","y":2022,"n":720,"e":1486.370361,"a":320549.5575,"g1":3317.0564,"g2":-2216.934,"lb":2.282358567,"dec":0.0694,"any":0.1056,"up":0.05,"sp":-1.197},{"k":"2022-07","y":2022,"n":744,"e":1478.65806,"a":352396.3023,"g1":-41664.669,"g2":-17352.8164,"lb":2.282358567,"dec":0.3172,"any":0.3226,"up":0.0242,"sp":-41.56},{"k":"2022-08","y":2022,"n":744,"e":1539.190391,"a":705601.9911,"g1":-176858.529,"g2":-178273.3864,"lb":2.282358567,"dec":0.0551,"any":0.0565,"up":0.0,"sp":-6.982},{"k":"2022-09","y":2022,"n":720,"e":1557.551178,"a":534448.0794,"g1":-89123.3136,"g2":-85425.184,"lb":2.282358567,"dec":0.1736,"any":0.1778,"up":0.0236,"sp":-14.02},{"k":"2022-10","y":2022,"n":745,"e":1679.737884,"a":243338.3331,"g1":61093.7783,"g2":54649.5676,"lb":2.282358567,"dec":0.1128,"any":0.145,"up":0.0711,"sp":-0.233},{"k":"2022-11","y":2022,"n":720,"e":1753.795951,"a":271473.2519,"g1":57119.8064,"g2":46869.306,"lb":2.282358567,"dec":0.1319,"any":0.1431,"up":0.0917,"sp":5.354},{"k":"2022-12","y":2022,"n":744,"e":1873.055206,"a":496461.8055,"g1":-22787.489,"g2":-28813.6364,"lb":2.282358567,"dec":0.2231,"any":0.2621,"up":0.0954,"sp":-0.784},{"k":"2023-01","y":2023,"n":744,"e":1895.962289,"a":207547.9525,"g1":-19132.2132,"g2":-13770.5588,"lb":2.281938213,"dec":0.5121,"any":0.543,"up":0.1169,"sp":-12.779},{"k":"2023-02","y":2023,"n":672,"e":1692.841815,"a":180161.7371,"g1":-21040.0712,"g2":-13033.3421,"lb":2.281938213,"dec":0.4286,"any":0.4405,"up":0.0387,"sp":-17.487},{"k":"2023-03","y":2023,"n":743,"e":1817.971632,"a":168459.762,"g1":-9010.6697,"g2":-6246.1229,"lb":2.281938213,"dec":0.3943,"any":0.424,"up":0.0767,"sp":-9.293},{"k":"2023-04","y":2023,"n":720,"e":1620.110134,"a":138381.4648,"g1":-6800.0192,"g2":-1725.8766,"lb":2.281938213,"dec":0.4167,"any":0.4361,"up":0.0417,"sp":-12.62},{"k":"2023-05","y":2023,"n":744,"e":1616.474047,"a":105973.3767,"g1":9568.3768,"g2":11236.1312,"lb":2.281938213,"dec":0.3804,"any":0.4449,"up":0.0806,"sp":-7.814},{"k":"2023-06","y":2023,"n":720,"e":1486.207522,"a":136712.0396,"g1":-4081.6292,"g2":-7321.7366,"lb":2.281938213,"dec":0.15,"any":0.175,"up":0.0736,"sp":-1.072},{"k":"2023-07","y":2023,"n":744,"e":1478.654197,"a":96217.0143,"g1":16379.3068,"g2":11914.4412,"lb":2.281938213,"dec":0.1909,"any":0.2191,"up":0.086,"sp":0.429},{"k":"2023-08","y":2023,"n":744,"e":1539.347906,"a":131882.9766,"g1":639.3868,"g2":-3749.5088,"lb":2.281938213,"dec":0.0726,"any":0.1116,"up":0.0591,"sp":0.327},{"k":"2023-09","y":2023,"n":720,"e":1541.048406,"a":131181.7104,"g1":1502.6808,"g2":-3045.6366,"lb":2.281938213,"dec":0.0931,"any":0.1236,"up":0.0917,"sp":0.745},{"k":"2023-10","y":2023,"n":745,"e":1696.887018,"a":102054.5639,"g1":20027.1334,"g2":18190.7153,"lb":2.281938213,"dec":0.2403,"any":0.2738,"up":0.0443,"sp":-3.107},{"k":"2023-11","y":2023,"n":720,"e":1754.064478,"a":152092.6763,"g1":-956.2092,"g2":-167.0166,"lb":2.281938213,"dec":0.3569,"any":0.3847,"up":0.0472,"sp":-6.669},{"k":"2023-12","y":2023,"n":744,"e":1850.209303,"a":142338.9388,"g1":12903.9268,"g2":7718.5112,"lb":2.281938213,"dec":0.5363,"any":0.5847,"up":0.3468,"sp":1.397},{"k":"2024-01","y":2024,"n":744,"e":1918.983106,"a":159885.0701,"g1":-3028.4408,"g2":-5469.821,"lb":2.285983531,"dec":0.3723,"any":0.4099,"up":0.2648,"sp":3.5},{"k":"2024-02","y":2024,"n":696,"e":1758.095216,"a":100465.7561,"g1":8359.3157,"g2":11233.8997,"lb":2.285983531,"dec":0.329,"any":0.3592,"up":0.0948,"sp":-3.912},{"k":"2024-03","y":2024,"n":743,"e":1775.261685,"a":111511.0455,"g1":6988.4548,"g2":7288.1661,"lb":2.285983531,"dec":0.2382,"any":0.2813,"up":0.1171,"sp":-0.185},{"k":"2024-04","y":2024,"n":720,"e":1655.21494,"a":102231.6372,"g1":8265.3525,"g2":7478.0593,"lb":2.285983531,"dec":0.2556,"any":0.3222,"up":0.1597,"sp":1.312},{"k":"2024-05","y":2024,"n":744,"e":1612.897287,"a":90244.8028,"g1":9022.9292,"g2":9478.499,"lb":2.285983531,"dec":0.3199,"any":0.3642,"up":0.1761,"sp":-0.394},{"k":"2024-06","y":2024,"n":720,"e":1450.607378,"a":96429.5942,"g1":4961.8125,"g2":2931.7793,"lb":2.285983531,"dec":0.2861,"any":0.325,"up":0.2458,"sp":3.038},{"k":"2024-07","y":2024,"n":744,"e":1512.213316,"a":91929.3789,"g1":6408.8892,"g2":5967.769,"lb":2.285983531,"dec":0.172,"any":0.2151,"up":0.1237,"sp":0.811},{"k":"2024-08","y":2024,"n":744,"e":1525.553054,"a":107874.9533,"g1":-1718.1608,"g2":-1303.011,"lb":2.285983531,"dec":0.1935,"any":0.2554,"up":0.1344,"sp":-0.34},{"k":"2024-09","y":2024,"n":720,"e":1540.47157,"a":108582.7935,"g1":-769.7775,"g2":324.7693,"lb":2.285983531,"dec":0.1917,"any":0.2111,"up":0.0736,"sp":-1.302},{"k":"2024-10","y":2024,"n":745,"e":1721.004484,"a":136255.5367,"g1":-4535.4863,"g2":-4080.1081,"lb":2.285983531,"dec":0.0953,"any":0.1168,"up":0.0362,"sp":-0.393},{"k":"2024-11","y":2024,"n":720,"e":1738.700621,"a":180082.0714,"g1":-18187.3075,"g2":-17582.2507,"lb":2.285983531,"dec":0.2361,"any":0.7444,"up":0.1625,"sp":-0.622},{"k":"2024-12","y":2024,"n":744,"e":1871.076679,"a":194013.7935,"g1":-15767.5808,"g2":-16267.751,"lb":2.285983531,"dec":0.2433,"any":0.543,"up":0.1478,"sp":0.891},{"k":"2025-01","y":2025,"n":744,"e":1918.971956,"a":203722.5441,"g1":-12546.9228,"g2":-13116.6894,"lb":2.284566968,"dec":0.4677,"any":0.6022,"up":0.3212,"sp":2.158},{"k":"2025-02","y":2025,"n":672,"e":1692.38844,"a":205577.3468,"g1":-21333.4041,"g2":-23816.8714,"lb":2.284566968,"dec":0.5149,"any":0.686,"up":0.4107,"sp":5.088},{"k":"2025-03","y":2025,"n":743,"e":1777.875308,"a":149675.2932,"g1":-2371.5246,"g2":-223.8731,"lb":2.284566968,"dec":0.4401,"any":0.7766,"up":0.253,"sp":-1.499},{"k":"2025-04","y":2025,"n":720,"e":1658.28312,"a":122573.7617,"g1":4277.7734,"g2":4814.73,"lb":2.284566968,"dec":0.2611,"any":0.525,"up":0.1778,"sp":0.646},{"k":"2025-05","y":2025,"n":744,"e":1599.774048,"a":94961.6225,"g1":12550.0972,"g2":14441.9506,"lb":2.284566968,"dec":0.4368,"any":0.746,"up":0.2554,"sp":-1.151},{"k":"2025-06","y":2025,"n":720,"e":1467.9525,"a":76018.1009,"g1":16068.3834,"g2":18752.78,"lb":2.284566968,"dec":0.4292,"any":0.6556,"up":0.2042,"sp":-2.336},{"k":"2025-07","y":2025,"n":744,"e":1512.225979,"a":117647.5409,"g1":-1264.8728,"g2":1885.3606,"lb":2.284566968,"dec":0.2352,"any":0.4704,"up":0.1263,"sp":-2.842},{"k":"2025-08","y":2025,"n":744,"e":1505.094371,"a":110049.3615,"g1":5675.2772,"g2":5340.6406,"lb":2.284566968,"dec":0.3185,"any":0.6573,"up":0.246,"sp":1.842},{"k":"2025-09","y":2025,"n":720,"e":1556.743973,"a":129815.4231,"g1":6266.2634,"g2":-572.51,"lb":2.284566968,"dec":0.5014,"any":0.9,"up":0.4667,"sp":10.89},{"k":"2025-10","y":2025,"n":745,"e":1717.809688,"a":150889.6378,"g1":2148.194,"g2":253.0544,"lb":2.284566968,"dec":0.3611,"any":0.8617,"up":0.3409,"sp":3.936},{"k":"2025-11","y":2025,"n":720,"e":1713.763851,"a":173187.7882,"g1":-8475.5376,"g2":-8065.28,"lb":2.284566968,"dec":0.4611,"any":0.8597,"up":0.3153,"sp":0.822},{"k":"2025-12","y":2025,"n":744,"e":1891.923405,"a":163283.4253,"g1":-993.7268,"g2":306.7076,"lb":2.284566968,"dec":0.3468,"any":0.4906,"up":0.1962,"sp":-0.356},{"k":"2026-01","y":2026,"n":744,"e":1899.643754,"a":219166.9266,"g1":13108.4928,"g2":12024.4942,"lb":2.260569004,"dec":0.4543,"any":0.5995,"up":0.3589,"sp":4.304},{"k":"2026-02","y":2026,"n":672,"e":1692.736236,"a":205106.2385,"g1":18204.4544,"g2":8474.4315,"lb":2.260569004,"dec":0.6935,"any":0.8646,"up":0.6503,"sp":17.327},{"k":"2026-03","y":2026,"n":743,"e":1796.385045,"a":171939.1422,"g1":19083.6001,"g2":21566.3881,"lb":2.260569004,"dec":0.3069,"any":0.7577,"up":0.183,"sp":-0.494},{"k":"2026-04","y":2026,"n":720,"e":1657.972557,"a":128637.7867,"g1":28825.0057,"g2":33615.2503,"lb":2.260569004,"dec":0.5292,"any":0.8889,"up":0.2736,"sp":-3.806},{"k":"2026-05","y":2026,"n":744,"e":1580.561886,"a":150431.5733,"g1":17278.8548,"g2":19690.6592,"lb":2.260569004,"dec":0.5645,"any":0.7984,"up":0.2083,"sp":-0.394},{"k":"2026-06","y":2026,"n":720,"e":1486.682271,"a":154674.0102,"g1":9424.1187,"g2":12303.0923,"lb":2.260569004,"dec":0.6319,"any":0.9319,"up":0.2222,"sp":-1.151},{"k":"2026-07","y":2026,"n":744,"e":1512.220201,"a":146696.2289,"g1":15791.3338,"g2":17418.8152,"lb":2.260569004,"dec":0.5672,"any":0.9234,"up":0.3831,"sp":0.66},{"k":"2026-08","y":2026,"n":744,"e":1505.287323,"a":185269.7678,"g1":-1526.8612,"g2":-644.1168,"lb":2.260569004,"dec":0.4422,"any":0.8441,"up":0.3616,"sp":1.661},{"k":"2026-09","y":2026,"n":720,"e":1557.015696,"a":222703.6248,"g1":-12752.8083,"g2":-12438.0007,"lb":2.260569004,"dec":0.5458,"any":0.9611,"up":0.4069,"sp":2.41},{"k":"2026-10","y":2026,"n":745,"e":1700.25462,"a":285697.3638,"g1":-27158.7655,"g2":-27386.7197,"lb":2.260569004,"dec":0.6416,"any":0.9879,"up":0.4362,"sp":3.153},{"k":"2026-11","y":2026,"n":720,"e":1731.961545,"a":443788.0032,"g1":-80277.4253,"g2":-84624.2937,"lb":2.260569004,"dec":0.8417,"any":0.9944,"up":0.5972,"sp":8.885}],"ref":{"2019-2026":{"unhedged":{"avg":93.5166573175338,"risk":43.12941672881377},"dk1":{"avg":93.5166573175338,"risk":8.300554720632665},"dk2":{"avg":93.51665731753381,"risk":5.409050280651386}},"2019-2021":{"unhedged":{"avg":55.492628714675604,"risk":28.042518599368567},"dk1":{"avg":55.492628714675604,"risk":5.3859700584545696},"dk2":{"avg":55.4926287146756,"risk":4.925732244902665}},"2022-2023":{"unhedged":{"avg":149.49969727382123,"risk":69.68514527239606},"dk1":{"avg":149.49969727382123,"risk":11.863741377146836},"dk2":{"avg":149.49969727382125,"risk":6.337240266930079}},"2024-2026":{"unhedged":{"avg":94.32535137057702,"risk":30.139442874471822},"dk1":{"avg":94.32535137057701,"risk":7.786547431599183},"dk2":{"avg":94.32535137057702,"risk":5.187098173789023}},"2025-2026":{"unhedged":{"avg":105.19647003831275,"risk":35.38415723972603},"dk1":{"avg":105.19647003831275,"risk":8.88235324557837},"dk2":{"avg":105.19647003831277,"risk":5.532967995261841}}}};
+const ALL = DATA.months;
+const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const lab = k => MON[+k.slice(5) - 1] + " " + k.slice(0, 4);
+const eur = (x, d = 1) => (x < 0 ? "−€" : "€") + Math.abs(x).toFixed(d);
+const NS = "http://www.w3.org/2000/svg";
+
+// ---- model: same formula as src/model.py ----
+function costs(M, h, p1, p2) {
+  const un = [], d1 = [], d2 = [];
+  for (const m of M) {
+    un.push(m.a / m.e);
+    d1.push((m.a + h * m.lb * (m.g1 + p1 * m.n)) / m.e);
+    d2.push((m.a + h * m.lb * (m.g2 + p2 * m.n)) / m.e);
+  }
+  return { un, d1, d2 };
+}
+function deviations(M, c) {
+  const yr = {};
+  M.forEach((m, i) => { (yr[m.y] ??= [0, 0]); yr[m.y][0] += c[i] * m.e; yr[m.y][1] += m.e; });
+  return c.map((x, i) => x - yr[M[i].y][0] / yr[M[i].y][1]);
+}
+const sd = xs => { const mu = xs.reduce((a, b) => a + b, 0) / xs.length; return Math.sqrt(xs.reduce((a, b) => a + (b - mu) ** 2, 0) / xs.length); };
+function summary(M, c, un) {
+  const dev = deviations(M, c), du = deviations(M, un);
+  const E = M.reduce((a, m) => a + m.e, 0);
+  const avg = c.reduce((a, x, i) => a + x * M[i].e, 0) / E;
+  const risk = sd(dev), vu = sd(du) ** 2;
+  const worst = dev.map((d, i) => i).sort((a, b) => dev[b] - dev[a]).slice(0, 3).map(i => ({ k: M[i].k, over: dev[i] }));
+  return { avg, risk, eff: vu ? 1 - risk ** 2 / vu : 0, worst, dev };
+}
+const subset = p => { const [lo, hi] = p.split("-").map(Number); return ALL.filter(m => m.y >= lo && m.y <= hi); };
+
+// ---- chart helpers ----
+function el(tag, attrs, parent) {
+  const e = document.createElementNS(NS, tag);
+  for (const k in attrs) e.setAttribute(k, attrs[k]);
+  if (parent) parent.appendChild(e);
+  return e;
+}
+function niceTicks(lo, hi, n = 4) {
+  const span = hi - lo || 1, raw = span / n, p = 10 ** Math.floor(Math.log10(raw));
+  const step = [1, 2, 2.5, 5, 10].map(f => f * p).find(s => s >= raw);
+  const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(10));
+  return t;
+}
+const W = 760, L = 46, R = 10;
+function axis(M) {
+  const step = (W - L - R) / M.length;
+  return { M, step, x: i => L + (i + 0.5) * step, left: i => L + i * step, bw: Math.max(1, step - 1) };
+}
+function yearAxis(svg, ax, y0) {
+  ax.M.forEach((m, i) => {
+    if (m.k.endsWith("-01")) {
+      el("line", { x1: ax.left(i), x2: ax.left(i), y1: y0, y2: y0 + 4, class: "zero" }, svg);
+      el("text", { x: ax.left(i) + 2, y: y0 + 16 }, svg).textContent = m.k.slice(0, 4);
+    }
+  });
+}
+function panel(svg, top, h, lo, hi, fmt, title) {
+  const y = v => top + h - (v - lo) / (hi - lo) * h;
+  for (const t of niceTicks(lo, hi)) {
+    el("line", { x1: L, x2: W - R, y1: y(t), y2: y(t), class: t === 0 ? "zero" : "grid" }, svg);
+    el("text", { x: L - 6, y: y(t) + 4, "text-anchor": "end" }, svg).textContent = fmt(t);
+  }
+  el("text", { x: L, y: top - 8, class: "title" }, svg).textContent = title;
+  return y;
+}
+const tip = document.getElementById("tip");
+function hover(svg, ax, y1, y2, html) {
+  const cur = el("line", { y1, y2, class: "cursor", visibility: "hidden" }, svg);
+  svg.addEventListener("pointermove", ev => {
+    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width;
+    const i = Math.min(ax.M.length - 1, Math.max(0, Math.floor((sx - L) / ax.step)));
+    cur.setAttribute("x1", ax.x(i)); cur.setAttribute("x2", ax.x(i)); cur.setAttribute("visibility", "visible");
+    tip.innerHTML = html(i); tip.style.display = "block";
+    const tw = tip.offsetWidth;
+    let left = ev.pageX + 14; if (left + tw > window.scrollX + document.documentElement.clientWidth - 8) left = ev.pageX - tw - 14;
+    tip.style.left = left + "px"; tip.style.top = (ev.pageY - 10) + "px";
+  });
+  svg.addEventListener("pointerleave", () => { tip.style.display = "none"; cur.setAttribute("visibility", "hidden"); });
+}
+
+// ---- chart 1: separation ----
+(function () {
+  const box = document.getElementById("chart-sep"), H = 370, ax = axis(ALL);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Monthly share of hours with separated DK1 and DK2 prices, and monthly average DK2 minus DK1 spread" }, box);
+  const y1 = panel(svg, 34, 120, 0, 1, v => Math.round(v * 100) + "%", "Hours with DK1 and DK2 apart");
+  ALL.forEach((m, i) => el("rect", { x: ax.x(i) - ax.bw / 2, width: ax.bw, y: y1(m.dec), height: y1(0) - y1(m.dec), fill: "var(--accent)" }, svg));
+  el("path", { d: ALL.map((m, i) => (i ? "L" : "M") + ax.x(i).toFixed(1) + "," + y1(m.any).toFixed(1)).join(""), fill: "none", stroke: "var(--text)", "stroke-width": 1.2, "stroke-dasharray": "1 0" }, svg);
+  const sp = ALL.map(m => m.sp), t = niceTicks(Math.min(0, ...sp), Math.max(0, ...sp));
+  const y2 = panel(svg, 200, 130, Math.min(0, ...sp, t[0]), Math.max(0, ...sp, t[t.length - 1]), v => eur(v, 0), "Average DK2 − DK1, €/MWh");
+  ALL.forEach((m, i) => {
+    const a = y2(0), b = y2(m.sp);
+    el("rect", { x: ax.x(i) - ax.bw / 2, width: ax.bw, y: Math.min(a, b), height: Math.abs(a - b), fill: m.sp >= 0 ? "var(--dk2)" : "var(--dk1)" }, svg);
+  });
+  for (const [k, name, dy] of [["2024-11", "Flow-based", 0], ["2025-10", "15-min", 12]]) {
+    const i = ALL.findIndex(m => m.k === k);
+    if (i < 0) continue;
+    el("line", { x1: ax.left(i), x2: ax.left(i), y1: 20, y2: 330, class: "cursor" }, svg);
+    el("text", { x: ax.left(i) - 3, y: 18 + dy, "text-anchor": "end" }, svg).textContent = name;
+  }
+  yearAxis(svg, ax, 332);
+  hover(svg, ax, 26, 330, i => { const m = ALL[i];
+    return `<b>${lab(m.k)}</b><br>Apart by ≥ €1: ${(100 * m.dec).toFixed(0)}% of hours<br>Any difference: ${(100 * m.any).toFixed(0)}%<br>DK2 ≥ €1 above DK1: ${(100 * m.up).toFixed(0)}%<br>Average DK2 − DK1: ${eur(m.sp, 2)}/MWh`; });
+})();
+
+// ---- chart 2: monthly cost ----
+let view = "cost", last = null;
+const costBox = document.getElementById("chart-cost");
+function drawCost(r) {
+  last = r; costBox.innerHTML = "";
+  const H = 300, ax = axis(r.M), series = [["un", "var(--un)", "No hedge"], ["d1", "var(--dk1)", "DK1 hedge"], ["d2", "var(--dk2)", "DK2 hedge"]];
+  const vals = {}; for (const [k] of series) vals[k] = view === "cost" ? r.c[k] : r.s[k].dev;
+  const all = Object.values(vals).flat();
+  const t = niceTicks(Math.min(0, ...all), Math.max(...all), 5);
+  const lo = Math.min(t[0], ...all), hi = Math.max(t[t.length - 1], ...all);
+  const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Monthly cost of the DK2 site under three hedging strategies" }, costBox);
+  const y = panel(svg, 20, 240, lo, hi, v => eur(v, 0), view === "cost" ? "Cost of the site's power, €/MWh" : "Month cost minus the year's cost, €/MWh");
+  for (const [k, col] of series)
+    el("path", { d: vals[k].map((v, i) => (i ? "L" : "M") + ax.x(i).toFixed(1) + "," + y(v).toFixed(1)).join(""), fill: "none", stroke: col, "stroke-width": k === "un" ? 1.4 : 1.8, "stroke-linejoin": "round" }, svg);
+  yearAxis(svg, ax, 262);
+  hover(svg, ax, 12, 260, i => `<b>${lab(r.M[i].k)}</b><br>` + series.map(([k, col, n]) => `<span style="color:${col}">■</span> ${n}: ${eur(vals[k][i])}/MWh`).join("<br>"));
+  document.getElementById("cost-caption").textContent = (view === "cost"
+    ? "Energy cost per MWh consumed, including the swap settlement. "
+    : "Each month's cost minus the same strategy's cost over its delivery year: the budget surprise. ")
+    + `Hedge volume ${r.h}% of average load` + (r.p2 ? `; DK2 contract ${eur(r.p2)}/MWh above fair value.` : ".");
+}
+document.querySelectorAll(".toggle button").forEach(b => b.addEventListener("click", () => {
+  view = b.dataset.view;
+  document.querySelectorAll(".toggle button").forEach(x => x.setAttribute("aria-pressed", x === b));
+  drawCost(last);
+}));
+
+// ---- simulator ----
+const vol = document.getElementById("vol"), prem = document.getElementById("prem"), per = document.getElementById("period");
+function evaluate(M, h, p2) {
+  const c = costs(M, h / 100, 0, p2);
+  return { c, s: { un: summary(M, c.un, c.un), d1: summary(M, c.d1, c.un), d2: summary(M, c.d2, c.un) } };
+}
+function run() {
+  const h = +vol.value, p2 = +prem.value, M = subset(per.value);
+  document.getElementById("vol-out").textContent = h + "%";
+  document.getElementById("prem-out").textContent = eur(p2) + "/MWh";
+  const { c, s } = evaluate(M, h, p2);
+  const rows = [["un", "var(--un)", "No hedge"], ["d1", "var(--dk1)", "DK1-indexed"], ["d2", "var(--dk2)", "DK2-indexed"]];
+  document.getElementById("sim-body").innerHTML = rows.map(([k, col, n]) => `<tr>
+    <td><span class="sw" style="background:${col}"></span>${n}</td>
+    <td>${s[k].avg.toFixed(2)}</td><td>${s[k].risk.toFixed(1)}</td>
+    <td class="hide-sm">${k === "un" ? "—" : (100 * s[k].eff).toFixed(1) + "%"}</td>
+    <td class="worst">${s[k].worst.map(w => `${lab(w.k)} ${w.over >= 0 ? "+" : ""}${w.over.toFixed(1)}`).join("<br>")}</td></tr>`).join("");
+  const left1 = 1 - s.d1.eff, left2 = 1 - s.d2.eff;
+  document.getElementById("sim-note").textContent = h === 0
+    ? "No volume hedged: all three rows are the spot position."
+    : `At ${h}% the DK1 contract leaves ${(100 * left1).toFixed(1)}% of the unhedged variance and the DK2 contract ${(100 * left2).toFixed(1)}%.`
+      + (p2 ? ` The DK2 premium adds ${eur(s.d2.avg - s.un.avg, 2)}/MWh to the average cost.` : "");
+  drawCost({ h, p2, c, s, M });
+}
+vol.addEventListener("input", run); prem.addEventListener("input", run); per.addEventListener("change", run);
+vol.value = 100; prem.value = 0; per.value = "2019-2026"; run();
+
+// ---- self-check against the Python model (100% hedge, no premium, every period) ----
+(function () {
+  const map = { unhedged: "un", dk1: "d1", dk2: "d2" };
+  let ok = true;
+  for (const p in DATA.ref) {
+    const { s } = evaluate(subset(p), 100, 0);
+    for (const k in map) ok = ok && Math.abs(DATA.ref[p][k].avg - s[map[k]].avg) < 1e-6 && Math.abs(DATA.ref[p][k].risk - s[map[k]].risk) < 1e-6;
+  }
+  document.body.dataset.selfcheck = ok ? "ok" : "fail";
+  if (!ok) document.getElementById("selfcheck").innerHTML = ' · <span class="warn">Simulator does not match the reference model.</span>';
+})();
+</script>
+</body>
+</html>
