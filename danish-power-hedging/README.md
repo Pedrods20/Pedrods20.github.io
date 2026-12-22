@@ -4,22 +4,22 @@
 
 ## Executive Summary
 
-A DK1-indexed baseload swap removes most monthly budget volatility for a modelled DK2 commercial buyer. The proxy hedge left more residual variance than the local DK2 swap in the 2025–2026 sample.
+For a synthetic DK2 commercial buyer, a full-volume DK1 baseload swap left **2.6 times the residual monthly budget variance** of a local DK2 swap from January 2025 to November 2026 (6.3% versus 2.4% of unhedged variance). A buyer choosing between the two indices can use that gap to assess the risk reduction offered by a local swap and test how much a local premium would add to cost.
 
-Across **95 months (69,384 hours) of observed Energinet day-ahead prices from January 2019 to November 2026**, a full-volume DK1 swap reduces monthly budget volatility (standard deviation of monthly unit cost minus annual strategy cost) for a synthetic 20 GWh/year DK2 commercial site from **€43.1/MWh** unhedged to **€8.3/MWh** (leaving **3.7%** of unhedged variance), compared with **€5.4/MWh** (**1.6%** residual variance) under a local DK2 swap. In **2025–2026**, however, residual variance under the DK1 proxy hedge widens to **6.3%** versus **2.4%** under DK2—**2.6×** the remaining monthly budget variance.
+Across **95 months (69,384 hours) of observed Energinet day-ahead prices from January 2019 to November 2026**, a full-volume DK1 swap reduces monthly budget volatility (standard deviation of monthly unit cost minus annual strategy cost) for a synthetic 20 GWh/year DK2 commercial site from **€43.1/MWh** unhedged to **€8.3/MWh** (leaving **3.7%** of unhedged variance), compared with **€5.4/MWh** (**1.6%** residual variance) under a local DK2 swap. Swap strikes use each delivery year’s realised average day-ahead price. The comparison isolates the effect of the hedge index and load shape at equal benchmark energy cost.
 
 ### Key Findings
 
-| Metric | 2019–2026 (Full Period) | 2025–2026 (Recent) | Analytical Takeaway |
+| Metric | Jan 2019–Nov 2026 | Jan 2025–Nov 2026 | Interpretation |
 |---|---|---|---|
-| Hours separated (`\|DK2 − DK1\| ≥ €1/MWh`) | 30% | 40% (2025), 56% (2026 to Nov) | Congestion-driven zone splits have accelerated sharply |
-| Hours with any price gap (`≥ €0.01/MWh`) | — | 69% (2025), 87% (2026 to Nov) | Cent-level separation became routine post flow-based coupling |
+| Hours separated (`\|DK2 − DK1\| ≥ €1/MWh`) | 30% | 40% (2025), 56% (2026 to Nov) | Material price gaps became more frequent |
+| Hours with any price gap (`≥ €0.01/MWh`) | — | 69% (2025), 87% (2026 to Nov) | Cent-level separation increased after the coupling change |
 | Monthly risk: unhedged / DK1 / DK2 | €43.1 / €8.3 / €5.4 /MWh | €35.4 / €8.9 / €5.5 /MWh | DK1 removes level risk; DK2 removes basis risk |
 | Residual unhedged variance (DK1 vs. DK2) | 3.7% vs. 1.6% | 6.3% vs. 2.4% | The DK1 proxy hedge left 2.6 times as much residual variance as DK2 in 2025–2026 |
-| Worst 1-month DK1 extra cost vs. DK2 | €13.3/MWh (Nov 2022, ~€23k) | €13.0/MWh (Feb 2026) | Basis swings create sharp single-month budget overruns |
-| Best 1-month DK1 saving vs. DK2 | €37.5/MWh (Jul 2022) | €6.5/MWh (Apr 2026) | Basis is two-way risk, not a structural one-way surcharge |
+| Worst 1-month DK1 extra cost vs. DK2 | €13.3/MWh (Nov 2022, ~€23k) | €13.0/MWh (Feb 2026) | The DK1 strategy can cost more than DK2 in individual months |
+| Best 1-month DK1 saving vs. DK2 | €37.5/MWh (Jul 2022) | €6.5/MWh (Apr 2026) | The cost difference can favour either index |
 
-* **Separation intensifies after market design shifts:** Hours with `|DK2 − DK1| ≥ €1/MWh` climbed from **20%** in 2019 and **24%** in 2024 to **56%** in 2026 to date, peaking in **November 2026 (84%)** and at **16:00 local time (36%)**.
+* **Price separation became more frequent:** Hours with `|DK2 − DK1| ≥ €1/MWh` climbed from **20%** in 2019 and **24%** in 2024 to **56%** from January to November 2026, peaking in **November 2026 (84%)** and at **16:00 local time (36%)**.
 * **Near-zero mean masks tail exposure:** Over the full sample, DK2 averaged **€0.72/MWh below DK1**, yet separated hours averaged **€20.1/MWh** in absolute spread (95th percentile: **€74/MWh**).
 * **Profile vs. basis decomposition:** Because the DK2 swap eliminates cross-zonal basis, its remaining **1.6%** variance (2019–2026) isolates pure **load-profile risk** against a flat baseload block. The difference in residual variance reflects both cross-zonal basis variance and its covariance with the DK2 residual.
 
@@ -27,7 +27,7 @@ Across **95 months (69,384 hours) of observed Energinet day-ahead prices from Ja
 
 ## Market Context and Methodology
 
-Denmark clears in two bidding zones linked by the Great Belt HVDC interconnector: **DK1** (Jutland and Funen, connected to Norway, Sweden, Germany, the Netherlands, and Great Britain) and **DK2** (Zealand, Copenhagen, and Bornholm, connected to Sweden and Germany). When cross-zonal transmission binds—or as **Nordic flow-based market coupling** (first delivery 30 October 2024) allocates capacity dynamically—day-ahead prices diverge.
+Denmark clears in two bidding zones linked by the Great Belt HVDC interconnector: **DK1** (Jutland and Funen, connected to Norway, Sweden, Germany, the Netherlands, and Great Britain) and **DK2** (Zealand, Copenhagen, and Bornholm, connected to Sweden and Germany). Cross-zonal transmission constraints can separate day-ahead prices. The study tracks their frequency across the transition to Nordic flow-based market coupling (first delivery 30 October 2024). The analysis is descriptive.
 
 ### Model Specification
 

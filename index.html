@@ -76,6 +76,7 @@ h2 {
   margin: 0 0 16px; padding: 0; list-style: none;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
 }
+.stats.quad { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .stats b { display: block; font-size: 1.3rem; line-height: 1.2; font-weight: 600; }
 .stats span { display: block; font-size: 0.82rem; line-height: 1.35; color: var(--muted); margin-top: 4px; }
 .links { display: flex; flex-wrap: wrap; gap: 10px; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-size: 0.95rem; }
@@ -83,7 +84,7 @@ h2 {
   display: inline-block; padding: 7px 14px; border-radius: 6px; text-decoration: none;
   border: 1px solid var(--border); color: var(--accent-text);
 }
-.links a.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+.links a.primary { background: var(--accent-text); border-color: var(--accent-text); color: var(--bg); }
 .links a:hover { border-color: var(--accent); }
 .links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .tech { margin: 14px 0 0; font: 0.82rem/1.4 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--muted); }
@@ -95,7 +96,7 @@ footer a { color: var(--accent-text); }
 @media (max-width: 560px) {
   main { padding-top: 36px; }
   h1 { font-size: 2rem; }
-  .stats { grid-template-columns: 1fr; gap: 10px; }
+  .stats, .stats.quad { grid-template-columns: 1fr; gap: 10px; }
   .stats li { display: flex; gap: 10px; align-items: baseline; }
   .stats b { flex: 0 0 auto; min-width: 7.5rem; font-size: 1.15rem; }
   .stats span { margin-top: 0; }
@@ -108,37 +109,40 @@ footer a { color: var(--accent-text); }
   <p class="tagline">Power market analysis: price formation, renewable value and contract structure.</p>
 
   <h2>About</h2>
-  <p class="about">Power market analyst covering Brazil, Chile and Argentina, with independent research on the Dutch, German and Danish markets. Hands-on experience in PPA negotiation and energy procurement for data centres; public data and fully reproducible code.</p>
+  <p class="about">Power market analyst covering Brazil, Chile and Argentina, with independent research on the Dutch, German and Danish markets. My professional work includes power purchase agreement negotiation and energy procurement for data centres. The studies document their public data and share their code.</p>
 
   <h2>Projects</h2>
 
   <article class="card">
-    <h3><a href="https://pedrods20.github.io/dutch-wind-ppa/">Dutch Wind PPA Pricing Lab</a></h3>
-    <p class="question">How much more can a buyer pay for a flat power block before it costs more than a pay-as-produced Dutch wind PPA?</p>
+    <h3><a href="/dutch-wind-ppa/">Dutch Wind PPA Pricing Lab</a></h3>
+    <p class="question">For a buyer with flat demand, a flat block replaces the spot exposure of a pay-as-produced wind power purchase agreement (PPA) with a fixed premium.</p>
     <ul class="stats">
-      <li><b>€16.38/MWh</b><span>break-even block premium, 2025-26</span></li>
-      <li><b>13–15%</b><span>wind's shape discount to baseload, five years running</span></li>
-      <li><b>63%</b><span>of load matched hour by hour, against 96% over the year</span></li>
+      <li><b>€16.38/MWh</b><span>energy-only break-even block premium for a hypothetical coastal wind farm, Oct 2025–Sep 2026</span></li>
+      <li><b>13–15%</b><span>modelled wind price discount to baseload, five delivery years through Sep 2026</span></li>
+      <li><b>63%</b><span>of load matched in the same hour, versus 96% in annual volume, Oct 2025–Sep 2026</span></li>
     </ul>
     <div class="links">
-      <a class="primary" href="https://pedrods20.github.io/dutch-wind-ppa/">Read the analysis</a>
-      <a href="https://pedrods20.github.io/dutch-wind-ppa/#simulator">Try the deal simulator</a>
+      <a class="primary" href="/dutch-wind-ppa/">Read the analysis</a>
+      <a href="/dutch-wind-ppa/#simulator">Try the deal simulator</a>
+      <a href="/fichas/dutch-wind-ppa.pdf">One-page brief (PDF)</a>
     </div>
     <p class="tech">Eleven delivery years · negative-price clause · hourly matching · interactive deal simulator</p>
     <p class="source"><a href="https://github.com/Pedrods20/dutch-wind-ppa">Source code and data on GitHub</a></p>
   </article>
 
   <article class="card">
-    <h3><a href="https://pedrods20.github.io/german-power-research/">German Power Market Research</a></h3>
-    <p class="question">Where does a battery's day-ahead value come from in Germany, and when does a price forecast earn?</p>
-    <ul class="stats">
-      <li><b>93%</b><span>of the perfect-foresight margin captured by a simple rule, 2026 to date</span></li>
-      <li><b>−24.3%</b><span>forecast error against the best naive model, about €4,400/MW a year</span></li>
-      <li><b>93% → 51%</b><span>solar capture rate, 2019 to 2026</span></li>
+    <h3><a href="/german-power-research/">German Power Market Research</a></h3>
+    <p class="question">A simple rule captures most of a four-hour battery’s simulated day-ahead margin in Germany–Luxembourg. An hourly forecast adds value mainly on atypical days.</p>
+    <ul class="stats quad">
+      <li><b>93%</b><span>of simulated margin with perfect foresight, captured by the similar-day rule in 2026 through 12 Sep</span></li>
+      <li><b>−24.3%</b><span>hourly mean absolute error versus the previous-day forecast, 3 Jan 2020–12 Sep 2026</span></li>
+      <li><b>+4.8%</b><span>simulated gross margin versus the similar-day rule, about €4,400/MW per year, 3 Jan 2020–12 Sep 2026</span></li>
+      <li><b>93% → 52%</b><span>observed solar capture rate, 2019 versus Jan–1 Dec 2026</span></li>
     </ul>
     <div class="links">
-      <a class="primary" href="https://pedrods20.github.io/german-power-research/">Read the analysis</a>
-      <a href="https://pedrods20.github.io/german-power-research/battery">Explore the storage study</a>
+      <a class="primary" href="/german-power-research/">Read the analysis</a>
+      <a href="/german-power-research/battery">Explore the storage study</a>
+      <a href="/fichas/german-power-prices-batteries.pdf">One-page brief (PDF)</a>
     </div>
     <p class="tech">Day-ahead price shape · walk-forward forecasting · battery arbitrage vs FCR and aFRR</p>
     <p class="source"><a href="https://github.com/Pedrods20/german-power-research">Source code and data on GitHub</a></p>
@@ -146,22 +150,23 @@ footer a { color: var(--accent-text); }
 
   <article class="card">
     <h3><a href="/danish-power-hedging/">Danish Power Portfolio Risk: Hedging Across DK1 and DK2</a></h3>
-    <p class="question">How much risk remains when a buyer in eastern Denmark hedges using western Danish prices?</p>
+    <p class="question">A western Danish swap reduced monthly cost volatility for a modelled eastern Danish buyer. Using the local index left less variance.</p>
     <ul class="stats">
-      <li><b>2.6×</b><span>residual monthly budget variance with a DK1 proxy hedge versus a local DK2 hedge, 2025–26</span></li>
-      <li><b>€43.1 → €8.3/MWh</b><span>monthly cost volatility, unhedged versus the DK1 hedge, across the full sample</span></li>
-      <li><b>95 months</b><span>of observed day-ahead prices with a simulated commercial load</span></li>
+      <li><b>2.6×</b><span>residual monthly budget variance with a DK1 proxy hedge versus a local DK2 hedge, Jan 2025–Nov 2026</span></li>
+      <li><b>€43.1 → €8.3/MWh</b><span>monthly cost volatility (standard deviation), unhedged versus DK1, Jan 2019–Nov 2026</span></li>
+      <li><b>95 months</b><span>of observed day-ahead prices, combined with a synthetic load and swap strikes set retrospectively</span></li>
     </ul>
     <div class="links">
       <a class="primary" href="/danish-power-hedging/">Read the analysis</a>
       <a href="/danish-power-hedging/#simulator">Try the hedge simulator</a>
+      <a href="/fichas/danish-power-hedging.pdf">One-page brief (PDF)</a>
     </div>
     <p class="tech">Cross-zonal price risk · baseload swaps · interactive hedge simulator</p>
     <p class="source"><a href="https://github.com/Pedrods20/Pedrods20.github.io/tree/main/danish-power-hedging">Source code and methodology on GitHub</a></p>
   </article>
 
   <footer>
-    <a href="https://github.com/Pedrods20">GitHub</a> · Built on public market and weather data; each project states its sources and licences.
+    <a href="https://www.linkedin.com/in/pedrohpcs/">Contact on LinkedIn</a>
   </footer>
 </main>
 </body>
