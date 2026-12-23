@@ -42,6 +42,11 @@ class Hour:
     load: float = 0.0  # MWh in this hour
 
 
+def price_gap(hour: Hour) -> float:
+    """DK2 - DK1, rounded so a gap of exactly one cent is not lost to binary fractions."""
+    return round(hour.dk2 - hour.dk1, 6)
+
+
 def read_prices(path: Path) -> list[Hour]:
     with path.open() as fh:
         return [Hour(datetime.fromisoformat(r["local"]), float(r["dk1"]), float(r["dk2"]))
@@ -109,7 +114,7 @@ def build_months(hours: list[Hour]) -> list[Month]:
         m.cost += h.load * h.dk2
         m.g1 += f1 - h.dk1
         m.g2 += f2 - h.dk2
-        m.spreads.append(h.dk2 - h.dk1)
+        m.spreads.append(price_gap(h))
     return [months[k] for k in sorted(months)]
 
 

@@ -47,7 +47,7 @@ def compute() -> dict:
     model.attach_load(hours)
     months = model.build_months(hours)
 
-    spreads = [h.dk2 - h.dk1 for h in hours]
+    spreads = [model.price_gap(h) for h in hours]
     sep = [abs(s) >= model.DECOUPLED_EUR for s in spreads]
     by_hour = [[0, 0] for _ in range(24)]
     by_year: dict[int, list[int]] = {}

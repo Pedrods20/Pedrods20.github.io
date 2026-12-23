@@ -16,6 +16,13 @@ from model import Hour  # noqa: E402
 CPH = ZoneInfo("Europe/Copenhagen")
 
 
+class TestPriceGap(unittest.TestCase):
+    def test_a_gap_of_exactly_one_cent_counts(self):
+        # 50.03 - 50.02 is 0.00999... in binary, below the 0.01 threshold
+        gap = model.price_gap(Hour(datetime(2025, 1, 1), 50.02, 50.03))
+        self.assertGreaterEqual(gap, model.ANY_DIFF_EUR)
+
+
 class TestCalendar(unittest.TestCase):
     def test_dst_days_have_23_and_25_hours(self):
         self.assertEqual(len(build_prices.expected_hours(date(2026, 3, 29), date(2026, 3, 30))), 23)
