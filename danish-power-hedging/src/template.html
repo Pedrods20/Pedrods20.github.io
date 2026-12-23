@@ -132,7 +132,7 @@ footer { margin-top: 44px; padding-top: 16px; border-top: 1px solid var(--border
 <h2>1 · Price separation dynamics: DK1 vs DK2</h2>
 <figure>
   <div class="chart" id="chart-sep"></div>
-  <figcaption>Top: monthly share of hours with |DK2 − DK1| ≥ %%THRESH%%/MWh (bars) and with any non-zero difference (line). Bottom: monthly mean DK2 − DK1 spread across all hours (blue: DK2 premium; orange: DK1 premium). Dashed markers indicate Nordic flow-based market coupling (first delivery 30 October 2024) and 15-minute day-ahead market time units (from 1 October 2025; quarter-hours averaged to hourly values).</figcaption>
+  <figcaption>Top: monthly share of hours with |DK2 − DK1| ≥ %%THRESH%%/MWh (bars) and with a difference of at least €0.01/MWh (line). Bottom: monthly mean DK2 − DK1 spread across all hours (blue: DK2 premium; orange: DK1 premium). Dashed markers indicate Nordic flow-based market coupling (first delivery 30 October 2024) and 15-minute day-ahead market time units (from 1 October 2025; quarter-hours averaged to hourly values).</figcaption>
 </figure>
 <p><strong>Material price gaps became more frequent.</strong> Prices differed by at least %%THRESH%%/MWh in %%SEP_SHARE%% of all hours between %%FIRST%% and %%LAST%%. The share rose from %%SEP_2019%% in 2019 and %%SEP_2024%% in 2024 to %%SEP_2025%% in 2025 and %%SEP_2026%% from January to %%LAST%%. The share of hours with a gap of at least one cent rose from %%ANY_2024%% in 2024 to %%ANY_2026%% from January to %%LAST%%. Mean absolute hourly divergence was %%MABS_2022%%/MWh in 2022, %%MABS_2024%%/MWh in 2024 and %%MABS_2026%%/MWh from January to %%LAST%%. These are descriptive comparisons across changes in market design.</p>
 <p><strong>Near-zero average basis conceals material tail risk.</strong> Over the full sample, DK2 cleared at least %%THRESH%%/MWh above DK1 in %%DK2_ABOVE%% of hours and below DK1 in %%DK1_ABOVE%%, leaving the multi-year average spread at %%MEAN_SPREAD_TEXT%%. Yet during separated hours, the absolute spread averaged %%ABS_SPREAD_SEP%%/MWh, and the top 5% of separated hours reached %%P95_SPREAD_SEP%%/MWh or more. Separation peaked at %%PEAK_HOUR%% local time (%%PEAK_HOUR_SHARE%% of hours), troughed at %%LOW_HOUR%% (%%LOW_HOUR_SHARE%%) and reached a monthly high of %%MAX_SEP_MONTH_SHARE%% in %%MAX_SEP_MONTH%%.</p>
@@ -309,7 +309,7 @@ function hover(svg, ax, y1, y2, html) {
   }
   yearAxis(svg, ax, 332);
   hover(svg, ax, 26, 330, i => { const m = ALL[i];
-    return `<b>${lab(m.k)}</b><br>Apart by ≥ €1: ${(100 * m.dec).toFixed(0)}% of hours<br>Any difference: ${(100 * m.any).toFixed(0)}%<br>DK2 ≥ €1 above DK1: ${(100 * m.up).toFixed(0)}%<br>Average DK2 − DK1: ${eur(m.sp, 2)}/MWh`; });
+    return `<b>${lab(m.k)}</b><br>Apart by ≥ €1: ${(100 * m.dec).toFixed(0)}% of hours<br>Apart by ≥ €0.01: ${(100 * m.any).toFixed(0)}%<br>DK2 ≥ €1 above DK1: ${(100 * m.up).toFixed(0)}%<br>Average DK2 − DK1: ${eur(m.sp, 2)}/MWh`; });
 })();
 
 // ---- chart 2: monthly cost ----

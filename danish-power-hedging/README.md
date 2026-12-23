@@ -13,7 +13,7 @@ Across **95 months (69,384 hours) of observed Energinet day-ahead prices from Ja
 | Metric | Jan 2019–Nov 2026 | Jan 2025–Nov 2026 | Interpretation |
 |---|---|---|---|
 | Hours separated (`\|DK2 − DK1\| ≥ €1/MWh`) | 30% | 40% (2025), 56% (2026 to Nov) | Material price gaps became more frequent |
-| Hours with any price gap (`≥ €0.01/MWh`) | — | 72% (2025), 87% (2026 to Nov) | Cent-level separation increased after the coupling change |
+| Hours with any price gap (`≥ €0.01/MWh`) | — | 72% (2025), 88% (2026 to Nov) | Cent-level separation increased after the coupling change |
 | Monthly risk: unhedged / DK1 / DK2 | €43.1 / €8.3 / €5.4 /MWh | €35.4 / €8.9 / €5.5 /MWh | DK1 removes level risk; DK2 removes basis risk |
 | Residual unhedged variance (DK1 vs. DK2) | 3.7% vs. 1.6% | 6.3% vs. 2.4% | The DK1 proxy hedge left 2.6 times as much residual variance as DK2 in 2025–2026 |
 | Worst 1-month DK1 extra cost vs. DK2 | €13.3/MWh (Nov 2022, ~€23k) | €13.0/MWh (Feb 2026) | The DK1 strategy can cost more than DK2 in individual months |

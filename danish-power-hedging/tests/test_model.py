@@ -17,6 +17,23 @@ CPH = ZoneInfo("Europe/Copenhagen")
 
 
 class TestPriceGap(unittest.TestCase):
+    def test_hourly_means_keep_a_one_cent_gap(self):
+        # Means 10.0025 and 10.0125: three decimals would turn the gap into 0.009 or 0.011.
+        with tempfile.TemporaryDirectory() as d:
+            raw = Path(d) / "raw"
+            raw.mkdir()
+            recs = []
+            for zone, quarters in (("DK1", (10.0, 10.0, 10.0, 10.01)), ("DK2", (10.01, 10.01, 10.01, 10.02))):
+                for hh in build_prices.expected_hours(date(2025, 10, 2), date(2025, 10, 3)):
+                    for q, price in enumerate(quarters):
+                        recs.append({"TimeUTC": hh.replace(minute=15 * q, tzinfo=None).isoformat(),
+                                     "PriceArea": zone, "DayAheadPriceEUR": price})
+            (raw / "DayAheadPrices_x.json").write_text(json.dumps(recs))
+            out = Path(d) / "p.csv"
+            build_prices.build(date(2025, 10, 2), date(2025, 10, 3), raw, out)
+            gaps = [model.price_gap(h) for h in model.read_prices(out)]
+            self.assertEqual(gaps, [0.01] * 24)
+
     def test_a_gap_of_exactly_one_cent_counts(self):
         # 50.03 - 50.02 is 0.00999... in binary, below the 0.01 threshold
         gap = model.price_gap(Hour(datetime(2025, 1, 1), 50.02, 50.03))
@@ -45,11 +62,11 @@ class TestCalendar(unittest.TestCase):
             out = Path(d) / "p.csv"
             self.assertEqual(build_prices.build(date(2025, 10, 2), date(2025, 10, 3), raw, out), 24)
             row = out.read_text().splitlines()[1].split(",")
-            self.assertEqual((row[2], row[3]), ("11.500", "21.500"))  # mean of base+0..3
+            self.assertEqual((row[2], row[3]), ("11.5000", "21.5000"))  # mean of base+0..3
             # the same records in a second, overlapping download must not double-count
             (raw / "DayAheadPrices_y.json").write_text(json.dumps(recs))
             build_prices.build(date(2025, 10, 2), date(2025, 10, 3), raw, out)
-            self.assertEqual(out.read_text().splitlines()[1].split(",")[2:], ["11.500", "21.500"])
+            self.assertEqual(out.read_text().splitlines()[1].split(",")[2:], ["11.5000", "21.5000"])
             (raw / "DayAheadPrices_y.json").unlink()
             # drop one quarter: that hour must be reported missing
             (raw / "DayAheadPrices_x.json").write_text(json.dumps(recs[1:]))

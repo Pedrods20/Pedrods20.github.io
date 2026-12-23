@@ -3,7 +3,8 @@
 Output: data/prices_hourly.csv with columns
     utc       start of the delivery hour, UTC (ISO 8601)
     local     same instant in Europe/Copenhagen (ISO 8601 with offset)
-    dk1, dk2  day-ahead price, EUR/MWh
+    dk1, dk2  day-ahead price, EUR/MWh, to 4 decimals: the mean of four prices
+              in cents is a multiple of 0.0025, and 3 decimals would distort it
 
 From 2025-10-01 the day-ahead market clears in 15-minute periods. The hourly
 value is the plain mean of the four quarter-hours, which is exactly the
@@ -87,7 +88,7 @@ def build(first_day: date, last_day_excl: date, raw_dir: Path = RAW, out: Path =
         for h in hours:
             p = hourly[h]
             w.writerow([h.strftime("%Y-%m-%dT%H:%MZ"), h.astimezone(CPH).isoformat(),
-                        f"{p['DK1']:.3f}", f"{p['DK2']:.3f}"])
+                        f"{p['DK1']:.4f}", f"{p['DK2']:.4f}"])
     return len(hours)
 
 
