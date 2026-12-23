@@ -4,10 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pedro Cabral · Power market analysis</title>
-<meta name="description" content="Independent power market studies by Pedro Cabral: Dutch wind PPA pricing, German battery dispatch and Danish power hedging.">
+<meta name="description" content="Independent power market studies by Pedro Cabral: Dutch wind PPA pricing, German battery dispatch, Danish power hedging and a comparison of European power markets.">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Pedro Cabral · Power market analysis">
-<meta property="og:description" content="Dutch wind PPA pricing, German battery dispatch and Danish power hedging. Public data, reproducible code.">
+<meta property="og:description" content="Dutch wind PPA pricing, German battery dispatch, Danish power hedging and a comparison of European power markets. Public data, reproducible code.">
 <meta property="og:url" content="https://pedrods20.github.io/">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230b1b2b'/%3E%3Cpath d='M3 22 C8 6 12 6 15 16 S22 28 29 9' fill='none' stroke='%2356B4E9' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -109,7 +109,7 @@ footer a { color: var(--accent-text); }
   <p class="tagline">Power market analysis: price formation, renewable value and contract structure.</p>
 
   <h2>About</h2>
-  <p class="about">Power market analyst covering Brazil, Chile and Argentina, with independent research on the Dutch, German and Danish markets. My professional work includes power purchase agreement negotiation and energy procurement for data centres. The studies document their public data and share their code.</p>
+  <p class="about">Power market analyst covering Brazil, Chile and Argentina. My independent research covers Dutch, German and Danish power markets and includes a dashboard for comparing European bidding zones. My professional work includes power purchase agreement negotiation and energy procurement for data centres. The studies document their public data and share their code.</p>
 
   <h2>Projects</h2>
 
@@ -163,6 +163,22 @@ footer a { color: var(--accent-text); }
     </div>
     <p class="tech">Cross-zonal price risk · baseload swaps · interactive hedge simulator</p>
     <p class="source"><a href="https://github.com/Pedrods20/Pedrods20.github.io/tree/main/danish-power-hedging">Source code and methodology on GitHub</a></p>
+  </article>
+
+  <article class="card">
+    <h3><a href="/european-power-markets/">European Power Markets Dashboard</a></h3>
+    <p class="question">Solar earned below the average day-ahead price in all 13 bidding zones with comparable solar data from January to November 2026.</p>
+    <ul class="stats">
+      <li><b>50–67%</b><span>solar capture rate across 13 zones, Jan–Nov 2026</span></li>
+      <li><b>568 hours</b><span>French day-ahead prices averaged below zero, the most across 15 zones, Jan–Nov 2026</span></li>
+      <li><b>29–44 pp</b><span>decline in solar capture rates across the same 11 zones, Jan–Nov 2019 to Jan–Nov 2026 (percentage points)</span></li>
+    </ul>
+    <div class="links">
+      <a class="primary" href="/european-power-markets/">Read the analysis</a>
+      <a href="/european-power-markets/#explorer">Compare zones</a>
+    </div>
+    <p class="tech">Capture rates · negative prices · price shape · cross-checked public sources</p>
+    <p class="source"><a href="https://github.com/Pedrods20/european-power-dashboard">Source code on GitHub</a></p>
   </article>
 
   <footer>
