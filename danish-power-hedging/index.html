@@ -251,10 +251,12 @@ function niceTicks(lo, hi, n = 4) {
   const t = []; for (let v = Math.ceil(lo / step) * step; v <= hi + 1e-9; v += step) t.push(+v.toFixed(10));
   return t;
 }
-const W = 760, L = 46, R = 10;
-function axis(M) {
+const L = 46, R = 10;
+// One SVG unit is one CSS pixel up to 760 px, so chart text keeps its size on a phone.
+const chartWidth = box => Math.min(760, box.clientWidth || 760);
+function axis(M, W) {
   const step = (W - L - R) / M.length;
-  return { M, step, x: i => L + (i + 0.5) * step, left: i => L + i * step, bw: Math.max(1, step - 1) };
+  return { M, W, step, x: i => L + (i + 0.5) * step, left: i => L + i * step, bw: Math.max(1, step - 1) };
 }
 function yearAxis(svg, ax, y0) {
   ax.M.forEach((m, i) => {
@@ -264,7 +266,7 @@ function yearAxis(svg, ax, y0) {
     }
   });
 }
-function panel(svg, top, h, lo, hi, fmt, title) {
+function panel(svg, W, top, h, lo, hi, fmt, title) {
   const y = v => top + h - (v - lo) / (hi - lo) * h;
   for (const t of niceTicks(lo, hi)) {
     el("line", { x1: L, x2: W - R, y1: y(t), y2: y(t), class: t === 0 ? "zero" : "grid" }, svg);
@@ -277,7 +279,7 @@ const tip = document.getElementById("tip");
 function hover(svg, ax, y1, y2, html) {
   const cur = el("line", { y1, y2, class: "cursor", visibility: "hidden" }, svg);
   svg.addEventListener("pointermove", ev => {
-    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * W / r.width;
+    const r = svg.getBoundingClientRect(), sx = (ev.clientX - r.left) * ax.W / r.width;
     const i = Math.min(ax.M.length - 1, Math.max(0, Math.floor((sx - L) / ax.step)));
     cur.setAttribute("x1", ax.x(i)); cur.setAttribute("x2", ax.x(i)); cur.setAttribute("visibility", "visible");
     tip.innerHTML = html(i); tip.style.display = "block";
@@ -289,41 +291,45 @@ function hover(svg, ax, y1, y2, html) {
 }
 
 // ---- chart 1: separation ----
-(function () {
-  const box = document.getElementById("chart-sep"), H = 370, ax = axis(ALL);
+const sepBox = document.getElementById("chart-sep");
+function drawSep() {
+  // A narrow chart puts the two event labels on their own rows above the first title.
+  const box = sepBox, W = chartWidth(box), dy0 = W < 560 ? 26 : 0, H = 370 + dy0, ax = axis(ALL, W);
+  box.innerHTML = "";
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Monthly share of hours with separated DK1 and DK2 prices, and monthly average DK2 minus DK1 spread" }, box);
-  const y1 = panel(svg, 34, 120, 0, 1, v => Math.round(v * 100) + "%", "Hours with DK1 and DK2 apart");
+  const y1 = panel(svg, W, 34 + dy0, 120, 0, 1, v => Math.round(v * 100) + "%", "Hours with DK1 and DK2 apart");
   ALL.forEach((m, i) => el("rect", { x: ax.x(i) - ax.bw / 2, width: ax.bw, y: y1(m.dec), height: y1(0) - y1(m.dec), fill: "var(--accent)" }, svg));
   el("path", { d: ALL.map((m, i) => (i ? "L" : "M") + ax.x(i).toFixed(1) + "," + y1(m.any).toFixed(1)).join(""), fill: "none", stroke: "var(--text)", "stroke-width": 1.2, "stroke-dasharray": "1 0" }, svg);
   const sp = ALL.map(m => m.sp), t = niceTicks(Math.min(0, ...sp), Math.max(0, ...sp));
-  const y2 = panel(svg, 200, 130, Math.min(0, ...sp, t[0]), Math.max(0, ...sp, t[t.length - 1]), v => eur(v, 0), "Average DK2 − DK1, €/MWh");
+  const y2 = panel(svg, W, 200 + dy0, 130, Math.min(0, ...sp, t[0]), Math.max(0, ...sp, t[t.length - 1]), v => eur(v, 0), "Average DK2 − DK1, €/MWh");
   ALL.forEach((m, i) => {
     const a = y2(0), b = y2(m.sp);
     el("rect", { x: ax.x(i) - ax.bw / 2, width: ax.bw, y: Math.min(a, b), height: Math.abs(a - b), fill: m.sp >= 0 ? "var(--dk2)" : "var(--dk1)" }, svg);
   });
-  for (const [k, name, dy] of [["2024-11", "Flow-based", 0], ["2025-10", "15-min", 12]]) {
+  for (const [k, name, dy] of [["2024-11", "Flow-based", 0], ["2025-10", "15-min", 14]]) {
     const i = ALL.findIndex(m => m.k === k);
     if (i < 0) continue;
-    el("line", { x1: ax.left(i), x2: ax.left(i), y1: 20, y2: 330, class: "cursor" }, svg);
+    el("line", { x1: ax.left(i), x2: ax.left(i), y1: 20, y2: 330 + dy0, class: "cursor" }, svg);
     el("text", { x: ax.left(i) - 3, y: 18 + dy, "text-anchor": "end" }, svg).textContent = name;
   }
-  yearAxis(svg, ax, 332);
-  hover(svg, ax, 26, 330, i => { const m = ALL[i];
+  yearAxis(svg, ax, 332 + dy0);
+  hover(svg, ax, 26 + dy0, 330 + dy0, i => { const m = ALL[i];
     return `<b>${lab(m.k)}</b><br>Apart by ≥ €1: ${(100 * m.dec).toFixed(0)}% of hours<br>Apart by ≥ €0.01: ${(100 * m.any).toFixed(0)}%<br>DK2 ≥ €1 above DK1: ${(100 * m.up).toFixed(0)}%<br>Average DK2 − DK1: ${eur(m.sp, 2)}/MWh`; });
-})();
+}
+drawSep();
 
 // ---- chart 2: monthly cost ----
 let view = "cost", last = null;
 const costBox = document.getElementById("chart-cost");
 function drawCost(r) {
   last = r; costBox.innerHTML = "";
-  const H = 300, ax = axis(r.M), series = [["un", "var(--un)", "No hedge"], ["d1", "var(--dk1)", "DK1 hedge"], ["d2", "var(--dk2)", "DK2 hedge"]];
+  const W = chartWidth(costBox), H = 300, ax = axis(r.M, W), series = [["un", "var(--un)", "No hedge"], ["d1", "var(--dk1)", "DK1 hedge"], ["d2", "var(--dk2)", "DK2 hedge"]];
   const vals = {}; for (const [k] of series) vals[k] = view === "cost" ? r.c[k] : r.s[k].dev;
   const all = Object.values(vals).flat();
   const t = niceTicks(Math.min(0, ...all), Math.max(...all), 5);
   const lo = Math.min(t[0], ...all), hi = Math.max(t[t.length - 1], ...all);
   const svg = el("svg", { viewBox: `0 0 ${W} ${H}`, role: "img", "aria-label": "Monthly cost of the DK2 site under three hedging strategies" }, costBox);
-  const y = panel(svg, 20, 240, lo, hi, v => eur(v, 0), view === "cost" ? "Cost of the site's power, €/MWh" : "Month cost minus the year's cost, €/MWh");
+  const y = panel(svg, W, 20, 240, lo, hi, v => eur(v, 0), view === "cost" ? "Cost of the site's power, €/MWh" : "Month cost minus the year's cost, €/MWh");
   for (const [k, col] of series)
     el("path", { d: vals[k].map((v, i) => (i ? "L" : "M") + ax.x(i).toFixed(1) + "," + y(v).toFixed(1)).join(""), fill: "none", stroke: col, "stroke-width": k === "un" ? 1.4 : 1.8, "stroke-linejoin": "round" }, svg);
   yearAxis(svg, ax, 262);
@@ -365,6 +371,12 @@ function run() {
 }
 vol.addEventListener("input", run); prem.addEventListener("input", run); per.addEventListener("change", run);
 vol.value = 100; prem.value = 0; per.value = "2019-2026"; run();
+let drawnAt = window.innerWidth;
+window.addEventListener("resize", () => {
+  if (window.innerWidth === drawnAt) return; // a phone's address bar changes the height only
+  drawnAt = window.innerWidth; tip.style.display = "none";
+  drawSep(); drawCost(last);
+});
 
 // ---- self-check against the Python model (100% hedge, no premium, every period) ----
 (function () {
